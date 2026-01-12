@@ -1,0 +1,632 @@
+/* =========================================================
+   Seafood Spy — Responsive (Option A: same layout, scale up)
+   Mobile-first tokens + tablet/desktop breakpoints
+   ========================================================= */
+
+/* ---------- Theme tokens (light) ---------- */
+:root{
+  /* Colours */
+  --bg: #ffffff;
+  --text: #111;
+  --muted: #666;
+
+  --card: #ffffff;
+  --card-soft: rgba(0,0,0,0.03);
+  --border: rgba(0,0,0,0.12);
+
+  --shadow: 0 6px 18px rgba(0,0,0,.18);
+  --shadow-strong: 0 10px 26px rgba(0,0,0,.22);
+
+  /* ---------- Sizing tokens (mobile-first) ---------- */
+  --edge: 12px;          /* screen edge padding */
+  --gap: 10px;           /* spacing between controls */
+  --radius: 14px;        /* control corner radius */
+  --radius-lg: 18px;     /* modal radius etc */
+
+  --btn: 44px;           /* touch target size */
+  --btn-font: 18px;      /* icon size */
+  --pill-pad-x: 12px;    /* pill button horizontal padding */
+
+  --panel-pad-y: 10px;
+  --panel-pad-x: 14px;
+
+  /* Typography scale */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+
+  /* Top/bottom reserved space in list view */
+  --list-top: 70px;
+  --list-bottom: 78px;
+}
+
+/* ---------- Theme tokens (dark) ---------- */
+:root.dark{
+  --bg: #0f0f10;
+  --text: #f2f2f2;
+  --muted: #a9a9a9;
+
+  --card: #1a1a1c;
+  --card-soft: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.14);
+
+  --shadow: 0 6px 18px rgba(0,0,0,.45);
+  --shadow-strong: 0 10px 26px rgba(0,0,0,.55);
+}
+
+/* ---------- Base ---------- */
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+*{ box-sizing: border-box; }
+
+/* Map background */
+#map {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* ---------- Top panels ---------- */
+.status-panel{
+  position: fixed;
+  top: var(--edge);
+  left: var(--edge);
+  z-index: 10000;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--panel-pad-y) var(--panel-pad-x);
+  box-shadow: var(--shadow);
+  min-width: 190px;
+}
+
+.status-title{
+  font-size: var(--fs-md);
+  font-weight: 800;
+}
+
+.status-meta{
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.status-panel.clickable{ cursor: pointer; }
+.status-panel.clickable:hover{ background: var(--card-soft); }
+.status-hint{ font-weight: 700; }
+
+/* Branding top-centre */
+.brand-panel{
+  position: fixed;
+  top: var(--edge);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: var(--panel-pad-y) var(--panel-pad-x);
+  box-shadow: var(--shadow);
+}
+
+.brand-logo{ font-size: 18px; }
+.brand-name{
+  font-weight: 900;
+  font-size: var(--fs-md);
+  letter-spacing: 0.2px;
+}
+
+/* ---------- Buttons ---------- */
+.icon-btn {
+  height: var(--btn);
+  width: var(--btn);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: var(--btn-font);
+  cursor: pointer;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Wider “pill” button for text (Map/List toggle) */
+.pill-btn{
+  width: auto;
+  padding: 0 var(--pill-pad-x);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  white-space: nowrap;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Top-right toggle button */
+.view-toggle{
+  position: fixed;
+  top: var(--edge);
+  right: var(--edge);
+  z-index: 10000;
+}
+
+/* ---------- Bottom bar ---------- */
+.bottom-bar{
+  position: fixed;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: var(--edge);
+  z-index: 10000;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bottom-left{
+  display: flex;
+  gap: var(--gap);
+  align-items: center;
+}
+
+.menu-wrap,
+.grade-wrap{
+  position: relative;
+}
+
+/* ---------- Popup menus ---------- */
+.menu-popup{
+  position: absolute;
+  bottom: calc(var(--btn) + 10px);
+  left: 0;
+  min-width: 190px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+  box-shadow: var(--shadow-strong);
+  display: none;
+}
+
+.menu-popup.open{
+  display: grid;
+  gap: 6px;
+}
+
+.menu-item,
+.grade-item{
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: var(--fs-md);
+}
+
+.menu-item:hover,
+.grade-item:hover{
+  background: var(--card-soft);
+}
+
+.menu-item.selected,
+.grade-item.selected{
+  background: var(--card-soft);
+  font-weight: 800;
+}
+
+.menu-item.selected::after,
+.grade-item.selected::after{
+  content: "✓";
+  float: right;
+  opacity: 0.75;
+}
+
+/* ---------- Leaflet price tooltip ---------- */
+.price-tooltip{
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: var(--fs-xs);
+  font-weight: 900;
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+
+.leaflet-tooltip.price-tooltip::before{
+  border-top-color: var(--border);
+}
+
+/* Optional grade colouring */
+.price-tooltip.grade-A{ border-color: #5bbf5b; }
+.price-tooltip.grade-B{ border-color: #d0a43a; }
+.price-tooltip.grade-C{ border-color: #d65c5c; }
+
+/* ---------- List view ---------- */
+.list-view{
+  position: fixed;
+  inset: 0;
+  z-index: 9000; /* below top panels (10000) */
+  background: var(--bg);
+  color: var(--text);
+  padding: var(--list-top) var(--edge) var(--list-bottom);
+  overflow: auto;
+}
+
+.list-header{
+  display: grid;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.list-title{
+  font-size: var(--fs-lg);
+  font-weight: 900;
+}
+
+.list-subtitle{
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.results-list{
+  display: grid;
+  gap: 10px;
+}
+
+.result-card{
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.result-top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.result-name{
+  font-weight: 900;
+  font-size: var(--fs-md);
+}
+
+.result-price{
+  font-weight: 900;
+  font-size: var(--fs-md);
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card-soft);
+  white-space: nowrap;
+}
+
+.result-address{
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.badges{
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.badge{
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card-soft);
+}
+
+.badge.grade-A{ background: #eaffea; border-color: #5bbf5b; color: #111; }
+.badge.grade-B{ background: #fff7df; border-color: #d0a43a; color: #111; }
+.badge.grade-C{ background: #ffe9e9; border-color: #d65c5c; color: #111; }
+
+:root.dark .badge.grade-A,
+:root.dark .badge.grade-B,
+:root.dark .badge.grade-C{
+  color: #111;
+}
+
+/* ---------- Modal + overlay ---------- */
+.hidden{ display: none !important; }
+
+.overlay{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.40);
+  backdrop-filter: blur(6px);
+  z-index: 11000;
+}
+
+.modal{
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(520px, calc(100vw - (var(--edge) * 2)));
+  max-height: calc(100vh - (var(--edge) * 2));
+  overflow: auto;
+  z-index: 12000;
+
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-strong);
+}
+
+.modal-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h2{
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 900;
+}
+
+.modal-close{
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.modal-body{
+  padding: 14px;
+  display: grid;
+  gap: 14px;
+}
+
+.settings-section h3{
+  margin: 0 0 10px;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.2px;
+  opacity: 0.85;
+}
+
+.setting-row{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  background: var(--card-soft);
+  border-radius: var(--radius);
+}
+
+.setting-title{
+  font-weight: 800;
+  font-size: var(--fs-sm);
+}
+
+.setting-desc{
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* iOS-style switch */
+.switch{
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 26px;
+  flex: 0 0 auto;
+}
+
+.switch input{
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider{
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: rgba(0,0,0,0.18);
+  border-radius: 999px;
+  transition: 0.2s;
+}
+
+.slider:before{
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  top: 3px;
+  background: white;
+  border-radius: 999px;
+  transition: 0.2s;
+}
+
+.switch input:checked + .slider{
+  background: #34c759;
+}
+
+.switch input:checked + .slider:before{
+  transform: translateX(18px);
+}
+
+.about-btn{
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--card-soft);
+  color: var(--text);
+  padding: 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.about-btn:hover{ background: rgba(0,0,0,0.05); }
+:root.dark .about-btn:hover{ background: rgba(255,255,255,0.08); }
+
+.version-text{
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* =========================================================
+   Breakpoints
+   ========================================================= */
+
+/* ---------- Tablet+ (>= 768px): scale up a bit ---------- */
+@media (min-width: 768px){
+  :root{
+    --edge: 16px;
+    --gap: 12px;
+
+    --btn: 48px;
+    --btn-font: 20px;
+    --pill-pad-x: 14px;
+
+    --panel-pad-y: 11px;
+    --panel-pad-x: 16px;
+
+    --fs-xs: 12.5px;
+    --fs-sm: 13.5px;
+    --fs-md: 15px;
+    --fs-lg: 17px;
+    --fs-xl: 19px;
+
+    --list-top: 78px;
+    --list-bottom: 88px;
+  }
+
+  .status-panel{ min-width: 220px; }
+  .result-card{ padding: 14px; }
+}
+
+/* ---------- Desktop+ (>= 1100px): scale up + add breathing room ---------- */
+@media (min-width: 1100px){
+  :root{
+    --edge: 20px;
+    --gap: 14px;
+
+    --btn: 52px;
+    --btn-font: 22px;
+    --pill-pad-x: 16px;
+
+    --panel-pad-y: 12px;
+    --panel-pad-x: 18px;
+
+    --fs-xs: 13px;
+    --fs-sm: 14px;
+    --fs-md: 16px;
+    --fs-lg: 18px;
+    --fs-xl: 20px;
+
+    --list-top: 86px;
+    --list-bottom: 96px;
+  }
+
+  /* On wide screens, stop list cards from stretching too far */
+  .results-list{
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .list-header{
+    max-width: 720px;
+    margin: 0 auto 12px;
+  }
+}
+
+/* Popup action buttons */
+.popup-actions{
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.navigate-btn{
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.navigate-btn:hover{
+  background: var(--card-soft);
+}
+.popup-actions{
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+.navigate-btn,
+.report-btn{
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+}
+
+.navigate-btn:hover,
+.report-btn:hover{
+  background: var(--card-soft);
+}
+
+/* Optional: make Report feel “caution” without being ugly */
+.report-btn{
+  border-color: rgba(214,92,92,0.6);
+}
+/* Bottom-right stacked buttons (Locate above Settings) */
+.bottom-right{
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  align-items: flex-end;
+}
