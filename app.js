@@ -1,703 +1,86 @@
-// --------------------
-// Icons + graded rules
-// --------------------
-const seafoodIcons = {
-  mudcrab: "🦀",
-  prawn: "🦐",
-  bream: "🐟",
-  lobster: "🦞",
-  squid: "🦑"
-};
-
-const GRADED_SEAFOOD = new Set(["mudcrab", "prawn", "lobster"]);
-
-// --------------------
-// Map
-// --------------------
-const map = L.map("map", { zoomControl: false })
-  .setView([-27.4698, 153.0251], 12);
-
-// Light + dark tile URLs
-const LIGHT_TILE_URL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-const DARK_TILE_URL  = "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png";
-
-const tiles = L.tileLayer(LIGHT_TILE_URL, {
-  maxZoom: 19,
-  attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-}).addTo(map);
-
-
-// --------------------
-// User location (blue dot)
-// --------------------
-const settingUseLocation = document.getElementById("settingUseLocation");
-const settingRecenter = document.getElementById("settingRecenter");
-
-const LOCATION_KEY_USE = "seafoodSpy.useLocation";
-const LOCATION_KEY_RECENTER = "seafoodSpy.recenterOnOpen";
-
-let userLocationMarker = null;
-let userAccuracyCircle = null;
-let watchId = null;
-let hasCenteredOnce = false;
-
-function upsertUserLocation(lat, lng, accuracy) {
-  const latlng = [lat, lng];
-
-  if (!userLocationMarker) {
-    // Blue dot
-    userLocationMarker = L.circleMarker(latlng, {
-      radius: 7,
-      color: "#1e90ff",
-      weight: 2,
-      fillColor: "#1e90ff",
-      fillOpacity: 1
-    }).addTo(map);
-
-    // Optional accuracy ring
-    userAccuracyCircle = L.circle(latlng, {
-      radius: Math.max(accuracy || 0, 0),
-      color: "#1e90ff",
-      weight: 1,
-      fillColor: "#1e90ff",
-      fillOpacity: 0.12
-    }).addTo(map);
-  } else {
-    userLocationMarker.setLatLng(latlng);
-    if (userAccuracyCircle) {
-      userAccuracyCircle.setLatLng(latlng);
-      if (accuracy != null) userAccuracyCircle.setRadius(accuracy);
-    }
-  }
+/* Molecule Heist UI */
+(function ui(){
+"use strict";
+const G=window.Heist,$=id=>document.getElementById(id);
+let s=null,mode=null,me=0,peer=null,conn=null,session=0,botTimer=null,waiting=false,netReady=false,level="smart",roomTimer=null;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const name=p=>mode==="local"?"Player "+(p+1):p===me?"You":mode==="bot"?"Lab rival":"Friend";
+const show=(id,on)=>{$(id).hidden=!on};
+const network=t=>{$("network").textContent=t;show("network",!!t)};
+function cleanup(){session++;clearTimeout(botTimer);clearTimeout(roomTimer);waiting=false;netReady=false;const old=peer;peer=null;conn=null;if(old)old.destroy()}
+function menu(){cleanup();s=null;mode=null;show("lobby",true);show("game",false);show("home",false);show("room",false);network("");for(const id of ["solo","local","host","join"])$(id).disabled=false}
+function enter(){show("lobby",false);show("game",true);show("home",true);render()}
+function start(m){cleanup();mode=m;me=0;level=$("difficulty").value;s=G.create(m,Number($("target").value));enter()}
+function send(data){if(conn&&conn.open){try{conn.send(data);return true}catch(e){disconnect("Connection lost. Return to menu to start another game.");}}return false}
+function sync(){if(mode==="host"&&netReady)send({type:"state",state:s})}
+function disconnect(t){netReady=false;waiting=false;clearTimeout(roomTimer);if(s&&["host","guest"].includes(mode)){render();$("message").textContent=t}else{show("room",false);network(t);for(const id of ["solo","local","host","join"])$(id).disabled=false}}
+function after(){render();sync();scheduleBot()}
+function dispatch(a){
+if(!s||s.winner!==null)return;
+const p=mode==="local"?G.actor(s):me;
+if(G.actor(s)!==p||waiting||(["host","guest"].includes(mode)&&!netReady))return;
+if(mode==="guest"){waiting=true;render();if(!send({type:"action",action:a})){waiting=false;render()}return}
+if(G.apply(s,p,a))after()
 }
-
-function clearUserLocation() {
-  if (userLocationMarker) map.removeLayer(userLocationMarker);
-  if (userAccuracyCircle) map.removeLayer(userAccuracyCircle);
-  userLocationMarker = null;
-  userAccuracyCircle = null;
-  hasCenteredOnce = false;
+function scheduleBot(){clearTimeout(botTimer);if(mode!=="bot"||!s||s.winner!==null||G.actor(s)!==1)return;const ticket=session;botTimer=setTimeout(()=>{if(ticket!==session||!s||G.actor(s)!==1)return;const a=G.botAction(s,1,level);if(G.apply(s,1,a))after();else $("message").textContent="The rival could not move. Restart from the menu."},430)}
+function atom(x,i,can){const e=G.E[x];let svg='<svg viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="4" fill="#315763"/>';const max=e[3].length;for(let j=0;j<max;j++){let r=7+(j+1)*34/max;svg+='<circle cx="44" cy="44" r="'+r+'" fill="none" stroke="#589fac" stroke-width=".6"/>';for(let k=0;k<e[3][j];k++){let a=2*Math.PI*k/e[3][j]-Math.PI/2;svg+='<circle cx="'+(44+r*Math.cos(a))+'" cy="'+(44+r*Math.sin(a))+'" r="'+(max>4?1.05:2)+'" fill="#a2e5e7"/>'}}svg+="</svg>";return '<button class="atom '+(["Au","Pt"].includes(x)?"rare":"")+'" data-take="'+i+'" aria-label="Collect '+e[0]+'" '+(can?"":"disabled")+'><span class="z">'+e[1]+' ♦</span>'+svg+'<b>'+x+'</b><span class="ename">'+e[0]+'</span><span class="mass">'+e[2]+'</span><span class="powername">'+(e[5]||"&nbsp;")+'</span></button>'}
+function inv(p,canPower){const list=Object.entries(G.count(s.lab[p]));return list.length?list.map(([x,n])=>'<div class="chip"><b>'+x+'</b><small>×'+n+'</small>'+(G.E[x][5]?'<small title="'+esc(G.E[x][6])+'">'+esc(G.E[x][5])+'</small>':'')+(canPower&&G.E[x][5]?'<button data-power="'+x+'" title="'+esc(G.E[x][6])+'">Use power</button>':'')+'</div>').join(""):'<span class="empty">No elements yet.</span>'}
+function choices(id,list){const el=$(id),old=el.value;el.replaceChildren();for(const x of [...new Set(list)]){const o=document.createElement("option");o.value=x;o.textContent=x+" — "+G.E[x][0];el.appendChild(o)}if([...el.options].some(o=>o.value===old))el.value=old}
+function render(){if(!s)return;
+const p=mode==="local"?G.actor(s):me,q=1-p,active=G.actor(s),connected=!["host","guest"].includes(mode)||netReady;
+const allowed=connected&&!waiting&&s.winner===null&&active===p;
+const normal=allowed&&!s.pending,canTake=normal&&(!s.stepTaken||s.bonus>0);
+$("modeLabel").textContent=mode==="bot"?"VS COMPUTER":mode==="local"?"LOCAL TWO PLAYER":"ONLINE FRIEND";
+$("turnLabel").textContent="ROUND "+s.round+" · TARGET "+s.target;
+$("scores").innerHTML=[0,1].map(k=>'<div class="score '+(s.turn===k?"active":"")+'"><b>'+name(k)+'</b><span class="num">'+s.score[k]+'</span><div class="bar"><i style="width:'+Math.min(100,s.score[k]/s.target*100)+'%"></i></div><small>'+esc(s.won[k].map(i=>G.C[i].f).join(" · ")||"No contracts completed")+'</small></div>').join("");
+let msg=s.winner!==null?(s.winner===2?"Game drawn.":name(s.winner)+" wins!"):!connected?"Friend disconnected. Return to menu.":waiting?"Waiting for host…":s.pending?(name(active)+" must respond to a trade."):active!==p?name(active)+" is taking a turn…":s.bonus?"Power activated — take "+s.bonus+" extra element"+(s.bonus===1?"":"s")+".":!s.stepTaken?name(p)+": choose an element from the market.":name(p)+": claim a contract, trade, use a power or end your turn.";
+$("message").textContent=msg;
+$("contracts").innerHTML=s.open.map(i=>{const c=G.C[i],h=G.count(s.lab[p]),m=G.missing(c,s.lab[p]).length,b=G.missing(c,s.lab[q]).length,ready=normal&&s.stepTaken&&!s.bonus&&!s.claimed&&!m;return '<div class="contract '+(c.p>=5?"rare":"")+'"><span class="tier">'+(c.p>=5?"RARE CONTRACT":"CONTRACT")+'</span><div class="formula">'+c.f+'</div><div class="name">'+c.n+'</div><div class="pts">+'+c.p+' PTS</div><div class="atoms">'+c.r.map(x=>{const yes=h[x]>0;if(yes)h[x]--;return '<span class="'+(yes?"have":"")+'">'+(yes?"✓ ":"")+x+'</span>'}).join("")+'</div><small>'+name(p)+': '+(c.r.length-m)+'/'+c.r.length+' · '+name(q)+': '+(c.r.length-b)+'/'+c.r.length+'</small><button data-claim="'+i+'" '+(ready?"":"disabled")+'>'+(m?"Need "+m:ready?"Claim now":"Ready")+'</button></div>'}).join("");
+$("market").innerHTML=s.market.map((x,i)=>atom(x,i,canTake)).join("");
+$("stock").textContent=s.deck.length+" in draw pile";
+$("labTitle").textContent=name(p)+" laboratory";$("rivalTitle").textContent=name(q)+" laboratory";
+$("lab").innerHTML=inv(p,normal&&s.stepTaken&&!s.power&&!s.bonus);$("rival").innerHTML=inv(q,false);
+$("refresh").disabled=!normal||!!s.stepTaken;$("end").disabled=!normal||!s.stepTaken||!!(s.bonus&&s.market.length);
+choices("give",s.lab[p]);choices("want",s.lab[q]);$("offer").disabled=!normal||s.traded||!!s.bonus||!s.lab[p].length||!s.lab[q].length||$("give").value===$("want").value;
+show("pending",!!s.pending);if(s.pending){$("offerText").textContent=name(s.pending.from)+" offers "+s.pending.give+" for "+s.pending.want+"."; $("accept").disabled=!allowed;$("decline").disabled=!allowed}
+show("result",s.winner!==null);if(s.winner!==null){$("winner").textContent=s.winner===2?"Draw!":name(s.winner)+" wins!";$("rematch").disabled=mode==="guest"||mode==="host"&&!connected;$("rematch").textContent=mode==="guest"?"Host starts rematch":"Play again"}
+$("logs").replaceChildren();for(const t of s.log){const li=document.createElement("li");li.textContent=t;$("logs").appendChild(li)}
 }
-
-function startLocationWatch() {
-  if (!navigator.geolocation) {
-    console.warn("Geolocation not supported in this browser.");
-    return;
-  }
-
-  if (watchId != null) return; // already watching
-
-  watchId = navigator.geolocation.watchPosition(
-    (pos) => {
-      const { latitude, longitude, accuracy } = pos.coords;
-      upsertUserLocation(latitude, longitude, accuracy);
-
-      // Re-centre once on first fix, if enabled
-      const recenterEnabled = settingRecenter ? settingRecenter.checked : true;
-      if (recenterEnabled && !hasCenteredOnce) {
-        map.setView([latitude, longitude], 14, { animate: true });
-        hasCenteredOnce = true;
-      }
-    },
-    (err) => {
-      console.warn("Geolocation error:", err);
-      // If permission denied, stop watching so we don't spam
-      if (err.code === 1) stopLocationWatch();
-    },
-    {
-      enableHighAccuracy: true,
-      maximumAge: 10000,
-      timeout: 10000
-    }
-  );
-}
-
-function stopLocationWatch() {
-  if (watchId != null) navigator.geolocation.clearWatch(watchId);
-  watchId = null;
-  clearUserLocation();
-}
-
-function initLocationSettings() {
-  // Load saved toggles (defaults match your HTML: both checked)
-  const savedUse = localStorage.getItem(LOCATION_KEY_USE);
-  const savedRecenter = localStorage.getItem(LOCATION_KEY_RECENTER);
-
-  const useEnabled = savedUse === null ? true : savedUse === "1";
-  const recenterEnabled = savedRecenter === null ? true : savedRecenter === "1";
-
-  if (settingUseLocation) settingUseLocation.checked = useEnabled;
-  if (settingRecenter) settingRecenter.checked = recenterEnabled;
-
-  // React to changes
-  if (settingUseLocation) {
-    settingUseLocation.addEventListener("change", (e) => {
-      const on = e.currentTarget.checked;
-      localStorage.setItem(LOCATION_KEY_USE, on ? "1" : "0");
-      if (on) startLocationWatch();
-      else stopLocationWatch();
-    });
-  }
-
-  if (settingRecenter) {
-    settingRecenter.addEventListener("change", (e) => {
-      localStorage.setItem(LOCATION_KEY_RECENTER, e.currentTarget.checked ? "1" : "0");
-      // next location fix will honour it; we don’t force-move immediately
-    });
-  }
-
-  // Start if enabled
-  if (useEnabled) startLocationWatch();
-}
-
-// Call this during boot (see below)
-
-
-
-// --------------------
-// UI elements
-// --------------------
-const menuBtn = document.getElementById("menuBtn");
-const menuPopup = document.getElementById("menuPopup");
-const gradeBtn = document.getElementById("gradeBtn");
-const gradePopup = document.getElementById("gradePopup");
-
-const menuItems = document.querySelectorAll(".menu-item");
-const gradeItems = document.querySelectorAll(".grade-item");
-
-const statusPanel = document.getElementById("statusPanel");
-const statusTitle = document.getElementById("statusTitle");
-const statusMeta = document.getElementById("statusMeta");
-
-const locateBtn = document.getElementById("locateBtn");
-
-
-// Settings controls we care about now
-const settingDarkMode = document.getElementById("settingDarkMode");
-
-// View toggle + list elements
-const viewToggleBtn = document.getElementById("viewToggleBtn");
-const listView = document.getElementById("listView");
-const resultsList = document.getElementById("resultsList");
-const listSubtitle = document.getElementById("listSubtitle");
-
-// --------------------
-// App state (default boot)
-// --------------------
-let activeSeafood = "mudcrab";
-let activeGrade = null; // null = all grades
-let activeView = "map"; // "map" | "list"
-
-// --------------------
-// Markers
-// --------------------
-let shopMarkers = [];
-
-function clearShopMarkers() {
-  shopMarkers.forEach(m => map.removeLayer(m));
-  shopMarkers = [];
-}
-
-// ✅ Convert shop-first data into "locations" for the selected seafood
-function getLocationsForSelection() {
-  const shops = Array.isArray(window.SEAFOOD_SHOPS) ? window.SEAFOOD_SHOPS : [];
-
-  let filtered = shops.filter(shop => shop.items && shop.items[activeSeafood]);
-
-  // If graded seafood and a specific grade is selected, apply grade filter
-  if (GRADED_SEAFOOD.has(activeSeafood) && activeGrade) {
-    filtered = filtered.filter(shop => {
-      const item = shop.items[activeSeafood];
-      return (item.grade || "A") === activeGrade;
-    });
-  }
-
-  return filtered.map(shop => {
-    const item = shop.items[activeSeafood];
-    return {
-      shopId: shop.id,
-      name: shop.name,
-      address: shop.address,
-      lat: shop.lat,
-      lng: shop.lng,
-      pricePerKg: item.pricePerKg,
-      grade: item.grade,
-      freshness: item.freshness,
-      lastUpdated: item.lastUpdated
-    };
-  });
-}
-
-function renderLocationsOnMap() {
-  clearShopMarkers();
-
-  const locations = getLocationsForSelection();
-
-  locations.forEach(loc => {
-    const priceText = (loc.pricePerKg != null) ? `$${loc.pricePerKg}/kg` : "Price N/A";
-    const grade = (loc.grade || "A");
-
-    const marker = L.marker([loc.lat, loc.lng]).addTo(map);
-
-    const tooltipClass =
-      (GRADED_SEAFOOD.has(activeSeafood) && loc.grade)
-        ? `price-tooltip grade-${grade}`
-        : "price-tooltip";
-
-    marker.bindTooltip(priceText, {
-      permanent: true,
-      direction: "top",
-      offset: [-15, -15],
-      className: tooltipClass,
-      opacity: 1
-    });
-
-    let popupHtml = `
-  <strong>${loc.name}</strong><br>
-  ${loc.address}<br>
-  <strong>${priceText}</strong>
-  ${GRADED_SEAFOOD.has(activeSeafood) && loc.grade ? `<br>Grade: ${loc.grade}` : ""}
-  <div class="popup-actions">
-    <button 
-      class="navigate-btn"
-      data-lat="${loc.lat}"
-      data-lng="${loc.lng}"
-      data-name="${loc.name}"
-      type="button"
-    >
-      🧭 Navigate
-    </button>
-
-    <button
-      class="report-btn"
-      data-shopid="${loc.shopId}"
-      data-name="${loc.name}"
-      type="button"
-    >
-      🚩 Report
-    </button>
-  </div>
-`;
-
-
-
-
-    marker.bindPopup(popupHtml);
-    shopMarkers.push(marker);
-  });
-}
-
-function renderLocationsInList() {
-  const locations = getLocationsForSelection();
-
-  // Subtitle mirrors modern UX: "Showing X results"
-  const count = locations.length;
-  if (count === 0) listSubtitle.textContent = "Showing 0 results";
-  else if (count === 1) listSubtitle.textContent = "Showing 1 result";
-  else listSubtitle.textContent = `Showing ${count} results`;
-
-  // Build cards
-  resultsList.innerHTML = "";
-
-  if (count === 0) {
-    resultsList.innerHTML = `
-      <div class="result-card">
-        <div class="result-name">No results</div>
-        <div class="result-address">Try changing grade or seafood type.</div>
-      </div>
-    `;
-    return;
-  }
-
-  locations.forEach(loc => {
-    const priceText = (loc.pricePerKg != null) ? `$${loc.pricePerKg}/kg` : "Price N/A";
-
-    const badges = [];
-    if (GRADED_SEAFOOD.has(activeSeafood) && loc.grade) {
-      badges.push(`<span class="badge grade-${loc.grade}">Grade ${loc.grade}</span>`);
-    }
-
-    const card = document.createElement("div");
-    card.className = "result-card";
-    card.innerHTML = `
-      <div class="result-top">
-        <div class="result-name">${loc.name}</div>
-        <div class="result-price">${priceText}</div>
-      </div>
-      <div class="result-address">${loc.address}</div>
-      ${badges.length ? `<div class="badges">${badges.join("")}</div>` : ""}
-    `;
-
-    // Tap a card -> switch to map + open marker popup + centre
-    card.addEventListener("click", () => {
-      setView("map");
-      map.setView([loc.lat, loc.lng], 15);
-
-      // Find matching marker and open popup
-      const m = shopMarkers.find(marker => {
-        const ll = marker.getLatLng();
-        return ll.lat === loc.lat && ll.lng === loc.lng;
-      });
-      if (m) m.openPopup();
-    });
-
-    resultsList.appendChild(card);
-  });
-}
-
-function renderCurrentView() {
-  if (activeView === "map") {
-    listView.classList.add("hidden");
-    listView.setAttribute("aria-hidden", "true");
-    renderLocationsOnMap();
-  } else {
-    // ensure map markers exist so card click can open popups later
-    renderLocationsOnMap();
-    listView.classList.remove("hidden");
-    listView.setAttribute("aria-hidden", "false");
-    renderLocationsInList();
-  }
-
-  updateStatusPanel();
-}
-
-// --------------------
-// Popup logic (shared)
-// --------------------
-function closeAllPopups() {
-  menuPopup.classList.remove("open");
-  gradePopup.classList.remove("open");
-}
-
-menuBtn.addEventListener("click", e => {
-  e.stopPropagation();
-  const open = !menuPopup.classList.contains("open");
-  closeAllPopups();
-  if (open) menuPopup.classList.add("open");
+function roomId(){return "mh2-"+Array.from(crypto.getRandomValues(new Uint8Array(7)),x=>x.toString(16).padStart(2,"0")).join("")}
+function connect(m){
+cleanup();mode=m;me=m==="host"?0:1;
+if(!window.Peer){network("Online service could not load. Local and computer modes still work.");return}
+const id=m==="host"?roomId():$("code").value.trim().toLowerCase();
+if(m==="guest"&&!/^mh2-[a-f0-9]{14}$/.test(id)){network("Enter the full room code from your friend.");return}
+for(const k of ["solo","local","host","join"])$(k).disabled=true;
+network("Connecting to the online service…");const ticket=session;
+peer=m==="host"?new Peer(id,{debug:0}):new Peer({debug:0});
+const alive=()=>ticket===session;
+function attach(c){if(!alive())return;if(conn){c.close();return}conn=c;
+c.on("open",()=>{if(!alive())return;netReady=true;clearTimeout(roomTimer);if(m==="host"){s=G.create("online",Number($("target").value));enter();sync()}else network("Connected. Waiting for the host to start…")});
+c.on("data",d=>{if(!alive()||!d||typeof d!=="object")return;
+if(m==="host"&&d.type==="action"&&netReady&&s){if(G.apply(s,1,d.action))after();else sync()}
+if(m==="guest"&&d.type==="state"&&d.state&&Array.isArray(d.state.market)&&Array.isArray(d.state.lab)&&Array.isArray(d.state.open)){s=d.state;waiting=false;enter()}
 });
-
-gradeBtn.addEventListener("click", e => {
-  e.stopPropagation();
-  const open = !gradePopup.classList.contains("open");
-  closeAllPopups();
-  if (open) gradePopup.classList.add("open");
-});
-
-menuPopup.addEventListener("click", e => e.stopPropagation());
-gradePopup.addEventListener("click", e => e.stopPropagation());
-document.addEventListener("click", closeAllPopups);
-
-// --------------------
-// Grade UI behaviour
-// --------------------
-function updateGradeUI() {
-  const graded = GRADED_SEAFOOD.has(activeSeafood);
-
-  gradeBtn.style.display = graded ? "" : "none";
-  gradePopup.classList.remove("open");
-
-  if (!graded) {
-    activeGrade = null;
-    return;
-  }
-
-  gradeBtn.textContent = activeGrade ? `🎚️${activeGrade}` : "🎚️";
-
-  gradeItems.forEach(btn => {
-    const isAll = btn.dataset.grade === "ALL";
-    const selected =
-      (activeGrade === null && isAll) ||
-      (activeGrade !== null && btn.dataset.grade === activeGrade);
-
-    btn.classList.toggle("selected", selected);
-  });
+c.on("close",()=>{if(alive())disconnect("Friend disconnected. Return to the menu to reconnect.")});
+c.on("error",()=>{if(alive())disconnect("Peer connection failed. Try a different network or local mode.")})
 }
-
-// --------------------
-// Status panel
-// --------------------
-function updateStatusPanel() {
-  const icon = seafoodIcons[activeSeafood] || "";
-  const name = activeSeafood.charAt(0).toUpperCase() + activeSeafood.slice(1);
-
-  if (GRADED_SEAFOOD.has(activeSeafood) && activeGrade) {
-    statusTitle.textContent = `${icon} ${name} · Grade ${activeGrade}`;
-  } else {
-    statusTitle.textContent = `${icon} ${name}`;
-  }
-
-  // Count should reflect whichever view is active.
-  const count = (activeView === "list")
-    ? getLocationsForSelection().length
-    : shopMarkers.length;
-
-  const canResetGrade = GRADED_SEAFOOD.has(activeSeafood) && activeGrade;
-
-  if (count === 0) {
-    if (canResetGrade) {
-      statusMeta.innerHTML = `No results <span class="status-hint">· Tap to show all grades</span>`;
-    } else {
-      statusMeta.textContent = "No results";
-    }
-  } else if (count === 1) {
-    statusMeta.textContent = "Showing 1 place";
-  } else {
-    statusMeta.textContent = `Showing ${count} places`;
-  }
-
-  statusPanel.classList.toggle("clickable", canResetGrade);
+peer.on("open",()=>{if(!alive())return;if(m==="host"){show("room",true);$("roomcode").textContent=id;network("Room open. Send your friend the invite link.")}else{network("Joining friend…");attach(peer.connect(id,{reliable:true}));roomTimer=setTimeout(()=>{if(alive()&&!s)disconnect("Could not reach the host. Check the code or try another network.")},18000)}});
+peer.on("connection",c=>{if(m==="host")attach(c);else c.close()});
+peer.on("error",()=>{if(alive())disconnect("Online connection unavailable. Check the room code or try local play.")});
+peer.on("disconnected",()=>{if(alive()&&!netReady)disconnect("Online service disconnected.")});
+roomTimer=setTimeout(()=>{if(alive()&&!netReady&&m==="guest")disconnect("Connection timed out. Try local play.")},25000)
 }
-
-// Tap status panel to reset grade (only when grade filter is active)
-statusPanel.addEventListener("click", () => {
-  const canResetGrade = GRADED_SEAFOOD.has(activeSeafood) && activeGrade;
-  if (!canResetGrade) return;
-
-  activeGrade = null;
-
-  gradeBtn.textContent = "🎚️";
-  gradeItems.forEach(btn => {
-    const isAll = btn.dataset.grade === "ALL";
-    btn.classList.toggle("selected", isAll);
-  });
-
-  renderCurrentView();
-});
-
-// --------------------
-// Selection handlers
-// --------------------
-function setActiveSeafood(type) {
-  activeSeafood = type;
-  menuBtn.textContent = seafoodIcons[type] || "☰";
-
-  menuItems.forEach(b =>
-    b.classList.toggle("selected", b.dataset.action === type)
-  );
-
-  updateGradeUI();
-  renderCurrentView();
-}
-
-function setActiveGrade(grade) {
-  activeGrade = (grade === "ALL") ? null : grade;
-
-  gradeBtn.textContent = activeGrade ? `🎚️${activeGrade}` : "🎚️";
-
-  gradeItems.forEach(btn => {
-    const isAll = btn.dataset.grade === "ALL";
-    const selected =
-      (activeGrade === null && isAll) ||
-      (activeGrade !== null && btn.dataset.grade === activeGrade);
-
-    btn.classList.toggle("selected", selected);
-  });
-
-  renderCurrentView();
-}
-
-menuItems.forEach(b =>
-  b.addEventListener("click", () => {
-    setActiveSeafood(b.dataset.action);
-    closeAllPopups();
-  })
-);
-
-gradeItems.forEach(b =>
-  b.addEventListener("click", () => {
-    setActiveGrade(b.dataset.grade);
-    closeAllPopups();
-  })
-);
-
-// --------------------
-// View toggle (Map ⇄ List)
-// --------------------
-function setView(view) {
-  activeView = view;
-
-  if (activeView === "list") {
-    viewToggleBtn.textContent = "Map 🗺️";
-    viewToggleBtn.setAttribute("aria-label", "Switch to map view");
-  } else {
-    viewToggleBtn.textContent = "List ≡";
-    viewToggleBtn.setAttribute("aria-label", "Switch to list view");
-  }
-
-  // close popups when changing view
-  closeAllPopups();
-  renderCurrentView();
-}
-
-viewToggleBtn.addEventListener("click", (e) => {
-  e.stopPropagation();
-  setView(activeView === "map" ? "list" : "map");
-});
-
-// --------------------
-// Dark mode (works + persists)
-// --------------------
-const THEME_KEY = "seafoodSpy.darkMode";
-
-function applyDarkMode(isDark) {
-  document.documentElement.classList.toggle("dark", isDark);
-  tiles.setUrl(isDark ? DARK_TILE_URL : LIGHT_TILE_URL);
-  localStorage.setItem(THEME_KEY, isDark ? "1" : "0");
-}
-
-function initDarkMode() {
-  const saved = localStorage.getItem(THEME_KEY);
-  const systemPrefersDark =
-    window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-  const startDark = saved === null ? systemPrefersDark : saved === "1";
-
-  if (settingDarkMode) settingDarkMode.checked = startDark;
-  applyDarkMode(startDark);
-
-  if (settingDarkMode) {
-    settingDarkMode.addEventListener("change", (e) => {
-      applyDarkMode(e.currentTarget.checked);
-    });
-  }
-}
-
-// --------------------
-// Boot
-// --------------------
-initDarkMode();
-initLocationSettings();   // <-- add this
-setActiveSeafood(activeSeafood);
-setView("map");
-
-
-// --------------------
-// Settings modal
-// --------------------
-const settingsBtn = document.getElementById("settingsBtn");
-const settingsOverlay = document.getElementById("settingsOverlay");
-const settingsModal = document.getElementById("settingsModal");
-const settingsCloseBtn = document.getElementById("settingsCloseBtn");
-
-function openSettings() {
-  closeAllPopups();
-  settingsOverlay.classList.remove("hidden");
-  settingsModal.classList.remove("hidden");
-  settingsOverlay.setAttribute("aria-hidden", "false");
-}
-
-function closeSettings() {
-  settingsOverlay.classList.add("hidden");
-  settingsModal.classList.add("hidden");
-  settingsOverlay.setAttribute("aria-hidden", "true");
-}
-
-settingsBtn.addEventListener("click", (e) => {
-  e.stopPropagation();
-  openSettings();
-});
-
-settingsCloseBtn.addEventListener("click", closeSettings);
-settingsOverlay.addEventListener("click", closeSettings);
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeSettings();
-});
-
-// About buttons (optional)
-const aboutAppBtn = document.getElementById("aboutAppBtn");
-const dataSourcesBtn = document.getElementById("dataSourcesBtn");
-
-if (aboutAppBtn) {
-  aboutAppBtn.addEventListener("click", () => {
-    alert("Seafood Spy\nA prototype for finding seafood prices near you.");
-  });
-}
-
-if (dataSourcesBtn) {
-  dataSourcesBtn.addEventListener("click", () => {
-    alert("Data sources\nPrototype data only. Prices may vary by day and supply.");
-  });
-}
-
-
-// --------------------
-// Navigate button handler (popup)
-// --------------------
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest(".navigate-btn");
-  if (!btn) return;
-
-  const lat = btn.dataset.lat;
-  const lng = btn.dataset.lng;
-  const name = btn.dataset.name;
-
-  // Placeholder for now — next step we’ll add smart behaviour
-  console.log("Navigate to:", name, lat, lng);
-
-  // TEMP: open Google Maps (desktop-friendly)
-  const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-  window.open(url, "_blank");
-});
-
-
-// --------------------
-// Report button handler (popup) — placeholder for now
-// --------------------
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest(".report-btn");
-  if (!btn) return;
-
-  const shopId = btn.dataset.shopid;
-  const name = btn.dataset.name;
-
-  console.log("Report clicked:", { shopId, name });
-
-  // Placeholder UX
-  alert(`Report (coming soon)\n\n${name}`);
-});
-
-
-
-// --------------------
-// Locate button
-// --------------------
-function recenterToUserLocation() {
-  // If you added the blue-dot code earlier, this will exist:
-  if (userLocationMarker) {
-    const ll = userLocationMarker.getLatLng();
-    map.setView([ll.lat, ll.lng], Math.max(map.getZoom(), 14), { animate: true });
-    return;
-  }
-
-  // Fallback: request one-time location and centre
-  if (!navigator.geolocation) {
-    alert("Your browser doesn't support location.");
-    return;
-  }
-
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const { latitude, longitude, accuracy } = pos.coords;
-
-      // If you have the earlier helper, keep the dot updated:
-      if (typeof upsertUserLocation === "function") {
-        upsertUserLocation(latitude, longitude, accuracy);
-      }
-
-      map.setView([latitude, longitude], Math.max(map.getZoom(), 14), { animate: true });
-    },
-    () => {
-      alert("Couldn't access your location. Please allow location permissions.");
-    },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
-  );
-}
-
-if (locateBtn) {
-  locateBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    closeAllPopups();
-    recenterToUserLocation();
-  });
-}
+$("solo").onclick=()=>start("bot");$("local").onclick=()=>start("local");$("host").onclick=()=>connect("host");$("join").onclick=()=>connect("guest");$("cancel").onclick=menu;
+$("home").onclick=()=>{if(s&&s.winner===null&&!confirm("Leave this match?"))return;menu()};
+$("copy").onclick=async()=>{const url=new URL(location.href);url.hash="room="+$("roomcode").textContent;try{await navigator.clipboard.writeText(url.href);network("Invite link copied.")}catch(e){network("Copy this invite: "+url.href)}};
+$("market").onclick=e=>{const b=e.target.closest("[data-take]");if(b)dispatch({type:"take",i:Number(b.dataset.take)})};
+$("contracts").onclick=e=>{const b=e.target.closest("[data-claim]");if(b)dispatch({type:"claim",i:Number(b.dataset.claim)})};
+$("lab").onclick=e=>{const b=e.target.closest("[data-power]");if(b)dispatch({type:"power",x:b.dataset.power})};
+$("refresh").onclick=()=>dispatch({type:"refresh"});$("end").onclick=()=>dispatch({type:"end"});
+$("offer").onclick=()=>dispatch({type:"trade",give:$("give").value,want:$("want").value});
+$("give").onchange=$("want").onchange=()=>{if(s)render()};
+$("accept").onclick=()=>dispatch({type:"accept"});$("decline").onclick=()=>dispatch({type:"decline"});
+$("rematch").onclick=()=>{if(mode==="guest")return;if(mode==="host"){s=G.create("online",Number($("target").value));after()}else start(mode)};
+const invite=location.hash.match(/^#room=(mh2-[a-f0-9]{14})$/);if(invite){$("code").value=invite[1];network("Your friend's room code is ready. Press Join.")}
+})();
