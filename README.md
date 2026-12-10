@@ -1,11 +1,11 @@
-# Molecule Heist — V2
+# Molecule Heist — Phase 1 / build 2.1
 
-A responsive, static chemistry card-game playtest. Open index.html locally or use GitHub Pages from main / root. No build step.
+Static GitHub Pages site. Home, mode selection, private friend lobby (ready/start), arena, match results and match history are separate client-side views. No account needed.
 
-Modes: strategic or casual computer; local two-player; online host/join with a shareable room code using PeerJS 1.5.5 and its public signalling service. Peer-to-peer connectivity depends on browser/network and is not guaranteed; local modes do not depend on it. Host owns game state and checks actions. No accounts, persistent server, or ranked matchmaking.
+Modes: computer (casual/strategic), local two-player, online peer-to-peer (PeerJS public signalling; may fail on restrictive networks). Online host controls game state; not a secure competitive server.
 
-Take one element, optionally trade once, spend one power, claim one contract, end turn. First to 10 or 15 points. Powers and rarity are game mechanics, not literal chemistry. Formulas represent atom counts/formula-unit ratios. All element inventory is public.
+Gameplay mechanics unchanged from V2. Full action timeline recorded for successful actions including timestamps, actor, selected element, contract, before/after market, labs and scores. Saved in localStorage on each accepted action; host timeline is shared with the guest. Includes completed and partial matches, max 50 records, optional feedback, JSON export and clear history. No remote analytics or personal accounts. Action gaps include waiting/network and do not measure thinking alone. Closing a tab can leave an in-progress record. Browser storage may fail, so export before leaving.
 
-Engine smoke-tested with 150 simulated matches and checks for card conservation, legal bot moves and unique contracts. Online network/browser integration still needs live playtesting. Game balance is experimental.
+Rules and data: element powers are fictional, formula-unit ratios are not reaction procedures. Open index.html from a local static server or GitHub Pages. No build required.
 
-Previous Seafood Spy site remains recoverable in the previous Git commit.
+Testing: engine simulations and UI smoke checks; live two-device online testing remains necessary.

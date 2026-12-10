@@ -14,13 +14,13 @@ function fill(s){while(s.market.length<5){const x=draw(s);if(!x)break;s.market.p
 function create(mode="bot",target=15){
 const pool=shuffle(C.map((_,i)=>i).filter(i=>i!==0&&i!==3&&i!==12));
 const s={mode,target,deck:shuffle(Object.keys(E).flatMap(k=>Array(E[k][4]).fill(k))),discard:[],market:[],open:[0,3,12],queue:pool,lab:[[],[]],score:[0,0],won:[[],[]],turn:0,round:1,step:1,bonus:0,power:false,traded:false,pending:null,winner:null,log:["The heist begins."]};
-fill(s);return s
+s.id="mh-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);s.startedAt=Date.now();s.events=[];fill(s);return s
 }
 function actor(s){return s.pending?1-s.pending.from:s.turn}
 function end(s){s.turn=1-s.turn;s.step++;if(s.turn===0)s.round++;s.bonus=0;s.power=false;s.traded=false;s.pending=null;if(s.step>100||!s.market.length){s.winner=s.score[0]===s.score[1]?2:s.score[0]>s.score[1]?0:1}}
 function remove(a,x){const i=a.indexOf(x);if(i<0)return false;a.splice(i,1);return true}
 function ready(s,i,p){return s.open.includes(i)&&missing(C[i],s.lab[p]).length===0}
-function apply(s,p,a){
+function rawApply(s,p,a){
 if(!a||typeof a!=="object"||s.winner!==null||p!==actor(s))return false;
 const lab=s.lab[p],other=s.lab[1-p],name="Player "+(p+1);
 if(s.pending){
@@ -67,6 +67,15 @@ if(!s.claimed){const q=s.open.filter(i=>ready(s,i,p)).sort((a,b)=>C[b].p-C[a].p)
 if(level==="smart"&&!s.traded&&!s.claimed){for(const give of [...new Set(lab)])for(const want of [...new Set(opp)]){if(give===want)continue;const next=lab.slice();remove(next,give);next.push(want);const their=opp.slice();remove(their,want);their.push(give);if(value(s,p,next)>value(s,p,lab)+2&&value(s,1-p,their)>value(s,1-p,opp)+.1)return {type:"trade",give,want}}}
 if(!s.power&&!s.bonus&&level==="smart"&&!s.claimed){for(const x of ["Au","Na","Pt"])if(lab.includes(x)&&s.market.length&& !s.open.some(i=>C[i].r.includes(x)&&missing(C[i],lab).length<=1)){if(x==="Au"||x==="Pt"||s.market.some(y=>value(s,p,[...lab,y])>value(s,p,lab)))return {type:"power",x}}}
 return {type:"end"}
+}
+function apply(s,p,a){
+const before={market:s.market.slice(),score:s.score.slice(),lab:s.lab.map(x=>x.slice()),round:s.round,step:s.step,turn:s.turn,pending:s.pending?{...s.pending}:null};
+if(!rawApply(s,p,a))return false;
+if(!s.events)s.events=[];
+const now=Date.now(),previous=s.events.at(-1);
+s.events.push({seq:s.events.length+1,at:now,elapsedMs:Math.max(0,now-s.startedAt),decisionMs:Math.max(0,now-(previous?.at||s.startedAt)),player:p,action:{...a},element:a.type==="take"?before.market[a.i]:undefined,contract:a.type==="claim"?C[a.i].f:undefined,before,after:{market:s.market.slice(),score:s.score.slice(),lab:s.lab.map(x=>x.slice()),round:s.round,step:s.step,turn:s.turn,pending:s.pending?{...s.pending}:null},message:s.log[0]});
+if(s.winner!==null)s.endedAt=now;
+return true
 }
 return {E,C,create,apply,actor,missing,ready,botAction,count}
 })();

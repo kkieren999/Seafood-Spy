@@ -1,0 +1,11 @@
+/* Local, opt-in-to-share playtest records. No telemetry requests. */
+window.MHAnalytics=(function(){
+const KEY="molecule-heist.playtests.v1";let memory=[];let warning="";
+function read(){try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(a))return a}catch(e){warning="Browser storage unavailable; export before closing this tab."}return memory}
+function write(a){memory=a;try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){warning="Browser storage is unavailable or full; export before closing this tab.";return false}}
+function record(s,mode,me,status="in_progress",level){if(!s||!s.id)return null;const list=read(),old=list.find(x=>x.id===s.id);const r={schema:1,build:"2.1",id:s.id,mode,viewPlayer:me,difficulty:mode==="bot"?level:null,target:s.target,startedAt:s.startedAt,endedAt:s.endedAt||(status==="abandoned"?Date.now():null),updatedAt:Date.now(),status:s.winner!==null?"completed":status,score:s.score.slice(),winner:s.winner,turns:s.step,round:s.round,contracts:s.won.map(x=>x.map(i=>window.Heist.C[i].f)),events:s.events||[],feedback:old?.feedback||null};write([r,...list.filter(x=>x.id!==s.id)].slice(0,50));return r}
+function updateFeedback(id,rating,comment){const list=read(),r=list.find(x=>x.id===id);if(!r)return false;r.feedback={rating:rating?Number(rating):null,comment};return write(list)}
+function stats(r){const ev=r.events||[],actions=t=>ev.filter(x=>x.action.type===t).length,by=[0,1].map(p=>{const a=ev.filter(x=>x.player===p),n=t=>a.filter(x=>x.action.type===t).length;return {p,claims:n("claim"),takes:n("take"),powers:n("power"),offers:n("trade"),accepted:n("accept"),declined:n("decline"),refresh:n("refresh"),meanDecision:a.length?a.reduce((v,x)=>v+x.decisionMs,0)/a.length:0}});return {seconds:Math.max(0,((r.endedAt||r.updatedAt)-r.startedAt)/1000),actions:ev.length,claims:actions("claim"),powers:actions("power"),offers:actions("trade"),accepted:actions("accept"),refresh:actions("refresh"),by}}
+function download(data,name){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+return {read,record,updateFeedback,stats,download,clear:()=>write([]),warning:()=>warning};
+})();
