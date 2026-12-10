@@ -2,124 +2,131 @@
 /* Phase 1 layout */
 header{gap:12px;flex-wrap:wrap}header nav{display:flex;gap:5px;align-items:center;margin-left:auto}.navbtn{background:transparent;border-color:transparent;color:var(--muted);font-size:12px;padding:8px 10px}.navbtn.selected{background:#1c3545;border-color:#365561;color:var(--cyan)}.heroactions{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px 0}.primary{padding:13px 28px;font-size:17px}.center{text-align:center}.subtle{color:var(--muted);font-size:13px}.featuregrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:28px 0}.featuregrid.two{grid-template-columns:1fr 1fr}.featuregrid article,.reportpanel,.stat,.historyrow{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}.featuregrid h2{font-size:17px;margin:8px 0}.featuregrid p,.pagehead p{color:var(--muted);margin:0}.pagehead{padding:22px 0 28px;text-align:center}.pagehead h1{font-size:clamp(26px,5vw,42px);margin:8px 0;line-height:1.15}.turnsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}.turnsteps span{padding:7px;text-align:center;border:1px solid var(--line);border-radius:6px;font-size:11px;color:var(--muted)}.turnsteps .current{color:var(--cyan);border-color:var(--cyan);background:#1d3d47}.latest{font-size:12px;color:var(--muted);min-height:18px;margin-bottom:9px}.atom:not(:disabled){transition:transform .15s,box-shadow .15s}.atom:not(:disabled):hover{transform:translateY(-4px);box-shadow:0 0 16px #70dadd35}.contract:has(button:not(:disabled)){box-shadow:0 0 13px #e8c17a35}.heroresult{padding:32px 16px}.heroresult h1{font-size:clamp(32px,7vw,56px);color:var(--gold);margin:10px 0}.heroresult p{font-size:20px}.statsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}.stat small{display:block;font-size:11px;color:var(--muted)}.stat strong{display:block;font-size:24px;color:var(--cyan);margin-top:5px}.reportpanel{margin:14px 0}.reportpanel h2{font-size:17px;margin:0 0 10px}.reportpanel label{display:block;margin:10px 0 5px}.reportpanel textarea{display:block;width:100%;background:#0e1d2c;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit;margin-bottom:10px}.reportpanel svg{width:100%;display:block}.legend{display:flex;justify-content:center;gap:20px;font-size:12px;color:var(--cyan)}.legend span+span{color:var(--gold)}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted)}.historyrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0}.historyrow small{display:block;color:var(--muted);font-size:11px}.historyrow button{font-size:12px}@media(max-width:600px){header nav{order:3;width:100%;margin:0;justify-content:space-around}.featuregrid{grid-template-columns:1fr}.featuregrid.two,.statsgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:12px}.stat strong{font-size:20px}.turnsteps span{font-size:10px}.hero{padding-top:12px}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
-/* 2.2 — viewport-bound arena. Only this view locks the page. */
-body.arena-active{overflow:hidden;height:100dvh}
+
+/* 2.3 — Mockup C: fixed 1920 × 1080 command-centre design, scaled as one canvas. */
+body.arena-active{overflow:hidden;height:100dvh;background:#04111d}
 body.arena-active>header,body.arena-active>footer,body.arena-active #rules{display:none}
 body.arena-active>main{max-width:none;margin:0;padding:0}
-#game{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 40% 0,#183344,transparent 65%),#0b1522}
-#game:fullscreen{height:100%;width:100%}
-.arena-stage{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:top left;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:8px;padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-size:13px;line-height:1.25;overflow:hidden}
-.arena-top{display:flex;gap:10px;align-items:center;min-width:0;position:relative;z-index:4}
-.arena-brand{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:16px;letter-spacing:1px}
-.arena-brand span{font-size:24px;color:var(--cyan)}.arena-brand em{font-style:normal;color:var(--cyan)}
-.arena-meta{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.7px;white-space:nowrap}
-.arena-small{padding:6px 10px;font-size:12px;min-height:32px}
-#game .scores{margin:0;gap:8px}
-#game .score{padding:7px 10px;border-radius:8px;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 9px}
-#game .score b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#game .score .num{float:none;font-size:23px;line-height:1}
-#game .score .bar{grid-column:1/-1;margin:0;height:4px}
-#game .score small{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;line-height:1.15}
-.arena-status{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;min-width:0}
-#game #message{grid-column:1;min-height:0;margin:0;padding:6px 9px;font-size:12px;line-height:1.3}
-#game .latest{grid-column:1;grid-row:2;margin:0;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}
-#game .turnsteps{grid-column:2;grid-row:1/3;margin:0;gap:4px;align-self:center}
-#game .turnsteps span{padding:5px 7px;white-space:nowrap;font-size:10px}
-.arena-board{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(245px,1fr);gap:9px;min-height:0;min-width:0}
-.arena-main,.arena-labs{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px;min-width:0;min-height:0}
-.arena-main{grid-template-rows:minmax(0,1.05fr) minmax(0,1fr)}
-.arena-panel{min-height:0;min-width:0;border:1px solid #2b4655;background:#101e2c88;border-radius:9px;padding:7px;display:flex;flex-direction:column;gap:5px}
-#game .sectionhead{margin:0;flex:none;gap:5px}
-#game .sectionhead h2{margin:0;font-size:13px;line-height:1.2}
-#game .sectionhead span{font-size:9px;line-height:1.2}
-#game .contracts,#game .market{flex:1;min-height:0;gap:6px;align-items:stretch}
-#game .contract{min-height:0;min-width:0;padding:5px;gap:3px;justify-content:center;overflow:hidden}
-#game .contract .tier{font-size:8px;line-height:1}
-#game .formula{font-size:clamp(20px,3.2vw,34px);line-height:1}
-#game .contract .name{font-size:10px;min-height:0;line-height:1.1}
-#game .contract .pts{font-size:12px;line-height:1.1}
-#game .atoms{gap:2px}
-#game .atoms span{font-size:10px;padding:1px 3px}
-#game .contract small{font-size:9px;line-height:1.1;white-space:nowrap}
-#game .contract button{margin-top:auto;font-size:11px;padding:4px 3px;min-height:25px}
-#game .atom{min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 3px;overflow:hidden}
-#game .atom .z{align-self:flex-start;margin:0 4px;font-size:10px}
-#game .atom svg{flex:1 1 0;min-height:0;width:100%;max-height:86px;max-width:86px;margin:0}
-#game .atom b{font-size:clamp(22px,3.5vw,36px);line-height:1}
-#game .atom .ename{font-size:9px;line-height:1.1;text-align:center;letter-spacing:.1px}
-#game .atom .mass{margin:0;font-size:9px;line-height:1.1}
-#game .atom .powername{font-size:8px;min-height:9px;line-height:1.1}
-#game .atom:not(:disabled):hover{transform:none;box-shadow:inset 0 0 0 2px #70dadd}
-#game .inventory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-content:start;gap:4px;min-height:0;flex:1}
-#game .chip{min-width:0;min-height:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:center;gap:2px 4px;padding:3px 2px;border-radius:5px}
-#game .chip b{font-size:18px;line-height:1}
-#game .chip small{font-size:10px;line-height:1}
-#game .chip .chip-power{display:none}
-#game .chip button{font-size:10px;padding:3px 5px;line-height:1.1;min-height:20px}
-#game .empty{font-size:11px;grid-column:1/-1;align-self:start;padding:5px}
-.arena-actions{display:grid;grid-template-columns:1.35fr 1fr .7fr 1.4fr;gap:7px;min-width:0}
-.arena-actions button{min-width:0;padding:9px 4px;font-size:12px;white-space:nowrap}
-#game .arena-overlay{position:absolute;inset:49px 0 0;z-index:3;background:#071019db;display:grid;place-items:center;padding:12px;overflow:hidden}
-.arena-dialog{background:#142536;border:1px solid var(--line);border-radius:12px;padding:16px;width:min(500px,100%);max-height:100%;overflow:auto;box-shadow:0 10px 40px #0008}
-.arena-dialog h2{font-size:17px;margin:0 0 8px}.dialoghead{display:flex;justify-content:space-between;align-items:center;gap:10px}.dialoghead button{padding:6px 10px;font-size:12px}.arena-dialog p{margin:8px 0}.arena-dialog #logs{padding-left:20px;margin:8px 0;font-size:12px;line-height:1.3}
-.arena-stage.portrait{gap:5px;padding:6px max(7px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))}
-.portrait .arena-top{gap:5px}.portrait .arena-brand{font-size:12px;letter-spacing:0}.portrait .arena-brand span{font-size:19px}.portrait .arena-meta{gap:0;flex-direction:column;align-items:flex-end;font-size:9px;letter-spacing:0}.portrait .arena-small{padding:5px 7px;min-height:28px}
-.portrait .arena-board{grid-template-columns:1fr;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);gap:5px}
-.portrait .arena-main{gap:5px;grid-template-rows:minmax(0,1.05fr) minmax(0,1fr)}
-.portrait .arena-labs{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:5px}
-.portrait .arena-panel{padding:4px;gap:3px}
-.portrait .arena-status{grid-template-columns:1fr;gap:2px}
-.portrait #message{font-size:11px;min-height:0;padding:4px 6px}
-.portrait .latest{grid-row:auto;grid-column:1;font-size:9px}
-.portrait .turnsteps{grid-column:1!important;grid-row:auto!important;gap:3px!important}
-.portrait .turnsteps span{padding:3px 2px!important;font-size:9px!important}
-.portrait #game .sectionhead h2,.portrait .sectionhead h2{font-size:11px!important}
-.portrait .sectionhead span{font-size:8px!important}
-.portrait .contract{padding:3px!important;gap:2px!important}
-.portrait .contract .formula{font-size:23px!important}
-.portrait .contract .name{font-size:9px!important}
-.portrait .contract .tier{font-size:7px!important}
-.portrait .contract .pts{font-size:10px!important}
-.portrait .contract small{font-size:8px!important}
-.portrait .contract button{min-height:21px!important;padding:3px!important;font-size:10px!important}
-.portrait .contract .atoms span{padding:0 2px!important;font-size:9px!important}
-.portrait .market,.portrait .contracts{gap:4px!important}
-.portrait .atom{gap:1px!important;padding:3px 2px!important}
-.portrait .atom svg{max-height:50px!important;max-width:50px!important}
-.portrait .atom b{font-size:25px!important}
-.portrait .atom .ename{font-size:8px!important}
-.portrait .atom .mass,.portrait .atom .powername{font-size:8px!important}
-.portrait .inventory{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important}
-.portrait .chip b{font-size:14px!important}
-.portrait .chip small{font-size:9px!important}
-.portrait .chip button{min-height:16px!important;font-size:8px!important;padding:2px 3px!important}
-.portrait .arena-actions{gap:4px}
-.portrait .arena-actions button{font-size:11px;padding:7px 2px}
-.arena-stage.tight .score small{display:none}
-.arena-stage.tight .score{padding:5px 8px!important}
-.arena-stage.tight .score .num{font-size:20px!important}
-.arena-stage.tight .arena-status .latest{font-size:9px}
-.arena-stage.tight .lab-panel .sectionhead span{display:none}
-.arena-stage.tight .atom .mass{display:none}
-.arena-stage.tight .atom svg{max-height:50px!important}
-.arena-stage.tight .contract .tier{display:none}
-.arena-stage.tight .contract .name{font-size:9px!important}
-.arena-stage.tight .contract .formula{font-size:22px!important}
-.arena-stage.tight .contract .pts{font-size:10px!important}
-.arena-stage.tight .contract button{min-height:20px!important}
-.arena-stage.short{gap:4px;padding:5px}
-.arena-stage.short .arena-panel{padding:4px;gap:3px}
-.arena-stage.short .arena-board,.arena-stage.short .arena-main,.arena-stage.short .arena-labs{gap:4px}
-.arena-stage.short .contract{gap:1px!important;padding:2px!important}
-.arena-stage.short .contract .formula{font-size:19px!important}
-.arena-stage.short .contract small{font-size:8px!important}
-.arena-stage.short .atom svg{display:none!important}
-.arena-stage.short .atom b{font-size:23px!important}
-.arena-stage.short .inventory{grid-template-columns:repeat(5,minmax(0,1fr))!important}
-.arena-stage.short .chip b{font-size:13px!important}
-.arena-stage.short .chip button{font-size:8px!important;min-height:15px!important;padding:1px 2px!important}
-.arena-stage.short .arena-actions button{padding:5px 2px}
-.arena-stage.portrait.tight .arena-board{grid-template-rows:minmax(0,1.9fr) minmax(0,1fr)}
-.arena-stage.portrait.tight .arena-main{grid-template-rows:minmax(0,1.05fr) minmax(0,1fr)}
-.arena-stage.portrait.tight .contract .atoms span{font-size:8px!important}
-.arena-stage.portrait.tight .chip b{font-size:12px!important}
+#game{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#04111d}
+#game:fullscreen{width:100%;height:100%}
+.arena-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:top left;display:grid;grid-template-rows:88px minmax(0,1fr);background:radial-gradient(ellipse at 50% -20%,#0c3044 0,transparent 65%),#041726;color:#f0f7fa;font-size:20px;line-height:1.25;overflow:hidden}
+.arena-top{display:flex;align-items:center;gap:20px;padding:0 28px 0 48px;border-bottom:1px solid #3ab9c9;box-shadow:0 4px 24px #23e2ed12;background:#031524b8}
+.arena-brand{display:flex;align-items:center;gap:20px;white-space:nowrap}
+.arena-brand .brand-atom{font-size:60px;line-height:1;color:#52f1f6;text-shadow:0 0 18px #30eaf988}
+.arena-brand b{font-size:36px;letter-spacing:1.7px;line-height:1.1}
+.arena-brand em{font-style:normal;color:#5be4ea}
+.arena-brand small{display:block;font-size:13px;letter-spacing:4px;margin-top:5px;color:#c0dbe8}
+.arena-nav{display:flex;gap:14px;margin-left:auto;align-items:center}
+.arena-nav button,.arena-small{font-size:21px;line-height:1.15;padding:13px 24px;border-radius:11px;white-space:nowrap}
+.arena-nav .quiet{background:transparent;border-color:transparent;color:#c6e0ed}
+.arena-nav .arena-play{background:#073348;color:#66eff4;border-color:#48ecf3;opacity:1;box-shadow:0 0 18px #20cbd82a}
+.arena-small{background:#071c2b;border:1px solid #68c9d7}
+#fullscreen{padding:12px 15px}
+.arena-board{display:grid;grid-template-columns:350px minmax(0,1fr) 476px;gap:16px;padding:26px 14px 46px;min-width:0;min-height:0}
+.arena-panel{min-width:0;min-height:0;border:1.5px solid #57e0eb;border-radius:15px;background:linear-gradient(140deg,#062639b0,#061a2bb0);box-shadow:inset 0 0 22px #30d8e612,0 0 17px #23d8e51b;padding:19px}
+.arena-command{display:flex;flex-direction:column;gap:13px;padding:19px 15px}
+.command-mode{color:#64eaf0;font-weight:800;font-size:22px;letter-spacing:2px;margin:0 10px 5px}
+#game .scores{display:grid;grid-template-columns:1fr;gap:12px;margin:0}
+#game .score{display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center;padding:13px 15px;border:1px solid #489eaf;background:#082334;border-radius:11px;min-width:0}
+#game .score.active{border-color:#62edf0;box-shadow:0 0 12px #48e4ef22}
+#game .score b{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#game .score .num{float:none;font-size:35px;color:#62e9ee}
+#game .score .bar{grid-column:1/-1;height:4px;margin:0;background:#041521}
+#game .score small{grid-column:1/-1;clear:none;color:#9ab9cc;line-height:1.2;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.command-round{border-top:1px solid #355b6b;border-bottom:1px solid #355b6b;padding:10px 0;text-align:center;letter-spacing:2px;font-size:18px;color:#60e7ee;font-weight:800;white-space:nowrap}
+.arena-status{border:1px solid #5095a8;border-radius:11px;padding:12px;background:#0c2b3d;min-height:99px;display:flex;flex-direction:column;gap:6px}
+#game #message{margin:0;padding:0;background:none;border:none;border-radius:0;min-height:0;font-size:19px;line-height:1.3;font-weight:600}
+#game .latest{margin:0;min-height:0;font-size:15px;line-height:1.22;color:#a3bdce;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#game .turnsteps{display:grid;grid-template-columns:1fr;gap:10px;margin:5px 0 0}
+#game .turnsteps span{font-size:18px;padding:12px 8px;text-align:center;border:1px solid #4f98a9;border-radius:9px;background:#061c2d;color:#c8dfec}
+#game .turnsteps span.current{border:1.5px solid #42e8f4;color:#9ff7fb;background:#073247;box-shadow:inset 0 0 15px #2ceaf32b,0 0 10px #28d9ec25}
+.arena-actions{display:grid;gap:13px;margin-top:auto}
+.arena-actions button{width:100%;font-size:22px;min-height:60px;border-radius:10px;padding:12px 6px}
+.arena-actions .quiet{background:#071e30;border:1px solid #68c4d1;color:#eef7fa}
+.arena-actions .quiet span,.refresh-button span{color:#63eaf1;font-size:26px;vertical-align:middle;margin-right:8px}
+#game button:disabled{opacity:.48;cursor:not-allowed}
+#game .arena-play:disabled{opacity:1;cursor:default}
+#game #end:disabled{opacity:.7;background:#286a7c;border-color:#589cac}
+.arena-main{display:grid;grid-template-rows:1fr 1.04fr;gap:17px;min-height:0;min-width:0}
+.arena-main>.arena-panel{display:flex;flex-direction:column;gap:19px;padding:21px}
+#game .sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:0 5px 13px;border-bottom:1px solid #396f81;flex:none}
+#game .sectionhead h2{font-size:27px;line-height:1.15;margin:0}
+#game .sectionhead span{font-size:18px;color:#afc8d7;text-align:right}
+#game .contracts,#game .market{flex:1;min-height:0;min-width:0;gap:12px;align-items:stretch}
+#game .contracts{grid-template-columns:repeat(3,minmax(0,1fr))}
+#game .contract{border:1.5px solid #c5a568;border-radius:14px;min-width:0;min-height:0;overflow:hidden;background:linear-gradient(145deg,#0b2739,#071b2b);padding:15px 10px;gap:9px;justify-content:center}
+#game .contract.rare{border:2px solid #f3d46d;background:linear-gradient(145deg,#253344,#0b2130);box-shadow:0 0 12px #e8c17a32}
+#game .contract .tier{font-size:17px;font-weight:650;letter-spacing:.7px;line-height:1;color:#f0cb75}
+#game .formula{font-size:49px;line-height:1;font-weight:900;white-space:nowrap}
+#game .contract .name{font-size:18px;line-height:1.15;min-height:23px;color:#e2eff6}
+#game .contract .pts{font-size:25px;line-height:1;color:#f1d275;margin-top:4px}
+#game .atoms{gap:5px}
+#game .atoms span{font-size:18px;line-height:1.2;padding:4px 6px;border-color:#74b5c4;border-width:1.5px;border-radius:7px}
+#game .contract small{font-size:15px;line-height:1.1;color:#b1c8d6;white-space:nowrap}
+#game .contract button{font-size:19px;padding:9px 3px;min-height:43px;margin-top:auto;background:#e8c17a;border-color:#e8c17a;border-radius:8px}
+#game .contract button:disabled{opacity:1;background:#6f705b;border-color:#aa986a;color:#111a21}
+#game .contract:has(button:not(:disabled)){box-shadow:0 0 20px #f5d58052}
+#game .market{grid-template-columns:repeat(5,minmax(0,1fr))}
+#game .atom{border:1.7px solid #67e5eb;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;padding:10px 6px;gap:5px;background:linear-gradient(160deg,#082b3c,#051a2a);box-shadow:inset 0 0 15px #25d6e31b;color:#f0f8fc}
+#game .atom.rare{border-color:#efca79;box-shadow:inset 0 0 16px #e8c17a20}
+#game .atom .z{font-size:18px;font-weight:700;color:#75e8ee;margin:0;align-self:center}
+#game .atom svg{flex:1 1 0;min-height:0;width:100%;max-height:117px;max-width:117px;display:block;margin:1px auto}
+#game .atom b{font-size:50px;line-height:1;font-weight:900}
+#game .atom .ename{font-size:17px;line-height:1.15;letter-spacing:0;text-transform:none;color:#83e7eb}
+#game .atom .mass{font-size:16px;line-height:1.1;margin:4px 0 0}
+#game .atom .powername{font-size:14px;min-height:16px;line-height:1;color:#f0cc78}
+#game .atom:not(:disabled):hover{transform:translateY(-3px);box-shadow:inset 0 0 15px #35d8e333,0 0 16px #39e4ef44}
+#game .atom:disabled{opacity:.67}
+#game .refresh-button{align-self:flex-start;font-size:20px;padding:8px 17px;border:1px solid #64c5d1;background:#071e30;line-height:1.1}
+.arena-labs{display:grid;grid-template-rows:1fr 1.42fr;gap:23px;padding:24px 16px;min-height:0;min-width:0}
+.lab-panel{border:1px solid #5bbaca;border-radius:14px;background:linear-gradient(155deg,#062437,#041929);padding:23px 18px;display:flex;flex-direction:column;min-height:0;min-width:0;gap:25px}
+.lab-heading{display:flex;align-items:flex-start;gap:17px;min-width:0}
+.lab-heading>div{min-width:0}
+.lab-icon{color:#65e9ed;width:44px;height:48px;flex:none;filter:drop-shadow(0 0 6px #32e1f050)}
+.lab-heading h2{margin:0;font-size:25px;line-height:1.15;overflow-wrap:anywhere}
+.lab-heading p{margin:9px 0 0;color:#b1cad9;font-size:18px;line-height:1.2}
+#game .inventory{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:92px;align-content:start;gap:8px;min-width:0;min-height:0;margin-top:9px}
+#game .chip{background:#0a3042;border:1px solid #66c5d0;border-radius:11px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:0}
+#game .chip.rare{border-color:#e8c17a}
+#game .chip b{font-size:29px;line-height:1;color:#8ef0f4}
+#game .chip small{font-size:16px;line-height:1;color:#bed5df}
+#game .chip button{font-size:12px;line-height:1;padding:4px 2px;max-width:100%;border-radius:5px}
+#game .empty-slot{border:1.5px dashed #6ac9d5;border-radius:11px;background:#0c344328;min-width:0}
+#game .arena-overlay{position:absolute;inset:88px 0 0;z-index:5;background:#020d18d9;display:grid;place-items:center;padding:24px;overflow:hidden}
+.arena-dialog{background:#0b293b;border:1px solid #65d5e0;border-radius:18px;padding:28px;width:min(690px,100%);max-height:100%;overflow:auto;box-shadow:0 16px 60px #0009;font-size:20px}
+.arena-dialog h2{font-size:28px;margin:0 0 12px}.arena-dialog p{margin:12px 0}.arena-dialog #logs{font-size:18px;line-height:1.5;padding-left:25px}.dialoghead{display:flex;align-items:center;justify-content:space-between;gap:12px}.arena-dialog .tradecontrols label{font-size:18px}.arena-dialog .tradecontrols select{font-size:20px}.arena-dialog button{font-size:18px}
+/* Portrait alternative: still one screen, no horizontal or vertical page scrolling. */
+.arena-stage.portrait{grid-template-rows:54px minmax(0,1fr);font-size:13px}
+.portrait .arena-top{gap:7px;padding:0 10px}
+.portrait .arena-brand{gap:7px}.portrait .arena-brand .brand-atom{font-size:30px}.portrait .arena-brand b{font-size:18px;letter-spacing:.4px}.portrait .arena-brand small{font-size:7px;letter-spacing:1.2px;margin-top:3px}
+.portrait .arena-nav{display:none}.portrait #fullscreen{margin-left:auto;padding:7px}.portrait .arena-small{font-size:12px;padding:7px 9px}
+.portrait .arena-board{display:grid;grid-template-columns:1fr;grid-template-rows:215px minmax(0,1fr) 170px;gap:7px;padding:8px}
+.portrait .arena-panel{border-radius:9px;padding:8px}
+.portrait .arena-command{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 61px 49px 27px 32px;gap:4px;padding:7px}
+.portrait .command-mode{font-size:11px;letter-spacing:.6px;margin:0;align-self:center}
+.portrait .command-round{grid-column:2;grid-row:1;border:none;padding:0;font-size:11px;letter-spacing:.5px;text-align:right;align-self:center}
+#game .portrait .scores{grid-column:1/-1;grid-row:2;grid-template-columns:1fr 1fr;gap:5px}
+#game .portrait .score{padding:5px;gap:2px 4px;border-radius:5px}
+#game .portrait .score b{font-size:13px}#game .portrait .score .num{font-size:19px}#game .portrait .score small{font-size:9px}#game .portrait .score .bar{height:3px}
+.portrait .arena-status{grid-column:1/-1;grid-row:3;min-height:0;padding:4px 7px;border-radius:5px;gap:2px;overflow:hidden}
+#game .portrait #message{font-size:12px;line-height:1.15}#game .portrait .latest{font-size:9px;line-height:1.1;-webkit-line-clamp:1}
+#game .portrait .turnsteps{grid-column:1/-1;grid-row:4;grid-template-columns:repeat(3,1fr);gap:4px;margin:0}
+#game .portrait .turnsteps span{font-size:11px;padding:5px 2px;border-radius:5px}
+.portrait .arena-actions{grid-column:1/-1;grid-row:5;grid-template-columns:1.2fr 1fr 1fr;gap:4px;margin:0}
+.portrait .arena-actions button{min-height:0;font-size:12px;padding:5px 2px;border-radius:5px}.portrait .arena-actions .quiet span{font-size:14px;margin-right:3px}
+.portrait .arena-main{gap:7px;grid-template-rows:1fr 1fr}
+.portrait .arena-main>.arena-panel{padding:8px;gap:7px}
+#game .portrait .sectionhead{padding:0 1px 5px}#game .portrait .sectionhead h2{font-size:15px}#game .portrait .sectionhead span{font-size:10px}
+#game .portrait .contracts,#game .portrait .market{gap:4px}
+#game .portrait .contract{gap:4px;padding:5px 3px;border-radius:7px}
+#game .portrait .contract .tier{font-size:9px}#game .portrait .formula{font-size:27px}#game .portrait .contract .name{font-size:11px;min-height:13px}#game .portrait .contract .pts{font-size:15px;margin:0}
+#game .portrait .atoms{gap:2px}#game .portrait .atoms span{font-size:11px;padding:1px 3px;border-width:1px;border-radius:4px}#game .portrait .contract small{font-size:9px}
+#game .portrait .contract button{font-size:12px;padding:4px 1px;min-height:25px;border-radius:5px}
+#game .portrait .atom{gap:3px;padding:4px 2px;border-radius:7px}#game .portrait .atom .z{font-size:10px}#game .portrait .atom svg{max-height:60px;max-width:60px}#game .portrait .atom b{font-size:29px}#game .portrait .atom .ename{font-size:10px}#game .portrait .atom .mass{font-size:10px;margin:0}#game .portrait .atom .powername{font-size:8px;min-height:9px}
+#game .portrait .refresh-button{font-size:12px;padding:4px 8px}.portrait .refresh-button span{font-size:15px;margin-right:3px}
+.portrait .arena-labs{grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:6px;padding:5px}.portrait .lab-panel{padding:7px;gap:7px;border-radius:6px}
+.portrait .lab-heading{gap:5px}.portrait .lab-icon{width:23px;height:27px}.portrait .lab-heading h2{font-size:13px}.portrait .lab-heading p{font-size:10px;margin:3px 0}
+#game .portrait .inventory{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:43px;gap:3px;margin-top:0}
+#game .portrait .chip{padding:1px;gap:1px;border-radius:4px}#game .portrait .chip b{font-size:15px}#game .portrait .chip small{font-size:10px}#game .portrait .chip button{font-size:8px;padding:2px 1px}#game .portrait .empty-slot{border-radius:4px;border-width:1px}
+#game .portrait .arena-overlay{inset:54px 0 0;padding:12px}.portrait .arena-dialog{font-size:14px;padding:15px;border-radius:10px}.portrait .arena-dialog h2{font-size:20px}.portrait .arena-dialog #logs{font-size:13px}.portrait .arena-dialog button,.portrait .arena-dialog .tradecontrols select{font-size:14px}.portrait .arena-dialog .tradecontrols label{font-size:12px}
+@media(prefers-reduced-motion:reduce){#game *{transition:none!important}}
